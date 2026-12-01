@@ -1,0 +1,93 @@
+name: Render Python DSP (Route A)
+
+on:
+  push:
+    tags:
+      - '*-*'
+  workflow_dispatch:
+    inputs:
+      project:
+        description: 'Project directory declaring python_dsp in project.json'
+        required: true
+        default: 'ambient'
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve project and check renderer eligibility
+        id: meta
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            project="${{ inputs.project }}"
+            tag="${project}-manual"
+          else
+            tag="${GITHUB_REF_NAME}"
+            if [[ ! "$tag" =~ ^([A-Za-z0-9_]+)-([0-9]+(\.[0-9]+)*)$ ]]; then
+              echo "error: tag '$tag' must match <project>-<version>" >&2
+              exit 1
+            fi
+            project="${BASH_REMATCH[1]}"
+          fi
+          if [[ ! -f "${project}/project.json" ]]; then
+            echo "error: ${project}/project.json not found" >&2
+            exit 1
+          fi
+          enabled=$(jq -r '(.renderers // []) | index("python_dsp") != null' "${project}/project.json")
+          echo "project=${project}" >> "$GITHUB_OUTPUT"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "enabled=${enabled}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v5
+        if: steps.meta.outputs.enabled == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        if: steps.meta.outputs.enabled == 'true'
+        run: |
+          python -m pip install "numpy>=1.26.4,<3"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - name: Render WAV and MP3
+        if: steps.meta.outputs.enabled == 'true'
+        run: |
+          project="${{ steps.meta.outputs.project }}"
+          tag="${{ steps.meta.outputs.tag }}"
+          out="${{ runner.temp }}/release"
+          mkdir -p "$out"
+          python scripts/render_python.py --project "$project" --output "${out}/${tag}-python-dsp.wav"
+          bash scripts/check_audio.sh "${out}/${tag}-python-dsp.wav"
+          ffmpeg -v error -y -i "${out}/${tag}-python-dsp.wav" -codec:a libmp3lame -qscale:a 2 "${out}/${tag}-python-dsp.mp3"
+          bash scripts/check_audio.sh "${out}/${tag}-python-dsp.mp3"
+          cp "${project}/score.json" "${out}/${tag}-score.json"
+          if [[ -f "${project}/score.mid" ]]; then
+            cp "${project}/score.mid" "${out}/${tag}-midi.mid"
+          fi
+
+      - name: Upload workflow artifacts
+        if: steps.meta.outputs.enabled == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.meta.outputs.tag }}-python-dsp
+          path: ${{ runner.temp }}/release/*
+          retention-days: 14
+
+      - name: Attach assets to GitHub Release
+        if: steps.meta.outputs.enabled == 'true' && startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${{ steps.meta.outputs.tag }}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "${{ runner.temp }}/release/"* --clobber
+          else
+            gh release create "$tag" "${{ runner.temp }}/release/"* --title "$tag" --generate-notes
+          fi

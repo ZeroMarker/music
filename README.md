@@ -72,18 +72,21 @@ npm run check                   # 检查项目文件、Strudel Pattern 和生成
 
 ## 添加新项目
 
-每个项目使用一个目录（如 `canon/`），校验脚本要求以下文件。
+每个项目使用一个目录（如 `ambient/`、`canon/`）。推荐采用**路线 A（轻量化离线架构）**：在 `project.json` 中显式声明 `renderers`（可选 `python_dsp`、`samples`、`fluidsynth`、`tone`、`strudel`、`supercollider`、`csound`），仅需提供对应文件即可通过 `scripts/validate_projects.mjs` 校验，无需为每首新曲目维护四套引擎模板：
 
-- `strudel.html` — Strudel 网页版乐谱
-- `main.scd` — SuperCollider 编排（`export_wav.scd` 会自动加载同目录的它）
-- `export_wav.scd` — 可直接复制 `canon/` 的入口，或按需调整默认时长
-- `main.csd` — Csound 编排（`render_csound.sh` 从项目目录加载）
-- `score.mid` — 标准 MIDI 乐谱，供 FluidSynth 与 DAW 使用
-- `project.json` — 项目元数据、正式渲染时长和冒烟测试时长
+- `project.json` — 项目元数据、正式渲染时长、冒烟时长与 `renderers` 列表
+- `compose.py`（或任意生成脚本）— 产出统一乐谱 IR `score.json`（含 `tempoBpm`、`sections`、`voices`）
+- `score.mid` — 由 `npm run score:midi -- <项目名>` 从 `score.json` 自动生成，供 FluidSynth 与 DAW 使用
 
-若沿用共享乐谱生成器，在 `scripts/rebuild_scores.mjs` 中登记曲目与声部，并为各引擎
-准备对应的播放、合成和导出入口。具备上列文件后可复用渲染工作流。若要运行 CI 短音频
-测试，还需把目录名加入 `.github/workflows/validate.yml` 的项目矩阵。
+共享离线渲染命令：
+
+```bash
+.venv/bin/python scripts/render_python.py --project ambient   # Python DSP 离线合成 WAV
+.venv/bin/python scripts/render_samples.py --project canon    # VSCO 2 实录采样离线渲染 WAV
+MUSIC_PROJECT_DIR=ambient npm run render:fluidsynth           # MIDI + FluidSynth 离线渲染 WAV
+```
+
+若沿用旧的四引擎模板（省略 `renderers` 字段），校验脚本要求具备 `strudel.html`、`main.scd`、`export_wav.scd`、`main.csd`、`score.mid` 与 `project.json`。若要运行 CI 短音频测试，把目录名加入 `.github/workflows/validate.yml` 对应的测试矩阵。
 
 **项目目录名**只能包含字母、数字和下划线（如 `canon`、`bach_partita`），发布时推送
 **`<项目目录名>-<版本号>`** 标签（如 `canon-1.0.0`）：标签中的 `-` 是唯一

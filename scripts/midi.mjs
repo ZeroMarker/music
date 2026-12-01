@@ -32,20 +32,28 @@ export function midiFile({ bpm, endBeat, tracks }) {
     { tick: 0, order: 0, bytes: [0xff, 0x51, 3, tempo >> 16, (tempo >> 8) & 255, tempo & 255] },
     { tick: 0, order: 0, bytes: [0xff, 0x58, 4, 4, 2, 24, 8] },
   ], endTick);
-  const parts = tracks.map((t, i) => {
-    const ch = i >= 9 ? i + 1 : i; // channel 10 is percussion
+  let nextChannel = 0;
+  const parts = tracks.map((t) => {
+    let ch;
+    if (t.percussion) {
+      ch = 9; // GM channel 10 (0-indexed 9) is percussion
+    } else {
+      if (nextChannel === 9) nextChannel++;
+      ch = nextChannel++;
+    }
     if (ch > 15) throw new Error('too many MIDI tracks');
-    const pan = Math.max(0, Math.min(127, Math.round(64 + t.pan * 127)));
+    const pan = Math.max(0, Math.min(127, Math.round(64 + (t.pan ?? 0) * 127)));
     const events = [
       { tick: 0, order: 0, bytes: text(0x03, t.name) },
-      { tick: 0, order: 0, bytes: [0xc0 | ch, t.program] },
+      ...(t.percussion ? [] : [{ tick: 0, order: 0, bytes: [0xc0 | ch, t.program ?? 0] }]),
       { tick: 0, order: 0, bytes: [0xb0 | ch, 7, 100] },
       { tick: 0, order: 0, bytes: [0xb0 | ch, 10, pan] },
       { tick: 0, order: 0, bytes: [0xb0 | ch, 91, 48] },
     ];
     for (const n of t.notes) {
       const on = Math.round(n.time * PPQ), off = Math.round((n.time + n.duration) * PPQ);
-      events.push({ tick: on, order: 2, bytes: [0x90 | ch, n.note, velocity(n.amp)] });
+      const vel = n.velocity ?? velocity(n.amp);
+      events.push({ tick: on, order: 2, bytes: [0x90 | ch, n.note, vel] });
       events.push({ tick: off, order: 1, bytes: [0x80 | ch, n.note, 0] });
     }
     return track(events, endTick);

@@ -1,0 +1,10 @@
+{
+  "name": "Nocturne in A Minor (Ambient Prototype)",
+  "tempoBpm": 90,
+  "renderDurationSeconds": 60,
+  "smokeDurationSeconds": 8,
+  "renderers": [
+    "python_dsp",
+    "fluidsynth"
+  ]
+}

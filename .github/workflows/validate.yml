@@ -67,7 +67,7 @@ jobs:
     timeout-minutes: 5
     strategy:
       matrix:
-        project: [canon, liangzhu]
+        project: [canon, liangzhu, ambient]
     steps:
       - uses: actions/checkout@v4
       - name: Install FluidSynth, SoundFont and ffmpeg
@@ -121,3 +121,32 @@ jobs:
             echo "error: silent WAV passed audio validation" >&2
             exit 1
           fi
+
+  python-dsp-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        project: [ambient]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install "numpy>=1.26.4,<3"
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Validate project metadata and MIDI sync
+        run: |
+          node scripts/validate_projects.mjs "${{ matrix.project }}"
+          node scripts/score_to_midi.mjs --check "${{ matrix.project }}"
+      - name: Render short Python DSP sample and verify audio
+        run: |
+          duration=$(jq -er '.smokeDurationSeconds' '${{ matrix.project }}/project.json')
+          python scripts/render_python.py --project "${{ matrix.project }}" --duration "$duration" --output "${{ runner.temp }}/${{ matrix.project }}-python.wav"
+          bash scripts/check_audio.sh "${{ runner.temp }}/${{ matrix.project }}-python.wav"
