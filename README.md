@@ -1,6 +1,11 @@
 # music — Code to Music
 
-用代码生成音乐的项目。两首已发布作品共用四套渲染方案，并可在 GitHub Actions
+> **状态：已归档（2026-12-19）——代码生成音乐路线已完全放弃。**
+> 本仓库不再新增作品、功能或渲染引擎，也不再主动推送版本标签发布新音频；
+> 现有代码、工作流与已发布的 GitHub Release 仅作历史保存与参考，不删除。
+> 后续音乐方向转为**音乐混剪编辑**，不在本仓库继续以代码生成音乐（最新混剪文档见 [canon-river/README.md](canon-river/README.md)）。
+
+归档前，本仓库用代码生成音乐。两首已发布作品共用四套渲染方案，并可在 GitHub Actions
 上自动生成音频产物。《D 大调卡农》另有 Tone.js、Sonic Pi、Python DSP 和
 music21 乐谱导出。卡农也可用录制的钢琴和弦乐样本渲染，见[卡农使用说明](canon/README.md#recorded-instruments)。
 
