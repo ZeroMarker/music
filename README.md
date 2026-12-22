@@ -14,6 +14,8 @@
 │   ├── mashup-plan.md # v2 双钢琴叠化（已归档 / 被 v3 替代）
 │   ├── agent-toolchain.md # For Agent / MCP / GitHub 新项目工具链调研
 │   └── v3-dj/        # v3 DJ 融合版（120s / 80 BPM / C 大调，当前主推）
+├── timian-dj/        # 《体面》（于文文）DJ 混音测试（cuebox 选源/剪辑，见 timian-dj/README.md）
+├── yuai-dj/          # 《雨爱》（杨丞琳）DJ 混音（Synkopa 原生版，见 yuai-dj/README.md）
 ├── archive/          # 已归档：原代码生成音乐路线
 │   ├── README.md     # 原仓库完整说明
 │   ├── canon/        # 《D 大调卡农》历史工程
@@ -26,9 +28,18 @@
 └── LICENSE
 ```
 
+## 存储与交付规范（所有项目通用）
+
+- **Git**：代码、脚本、文档、Synkopa 工程文件（`.synkopa`）进 git；渲染音频（`*.wav` / `*.mp3` / `*.webm`，见 `.gitignore`）不进 git。
+- **PikPak**：成品存云端 `Music/<项目>/`，按项目分组子文件夹（与本地项目目录对应，如 `Music/timian-dj/`、`Music/yuai-dj/`）。
+- **PikPak 只上传音频成品**（WAV / MP3）；文档（README）、脚本（`build_*.sh` / `*.txt`）与 Syn 工程文件（`.synkopa` 本质也是脚本数据）**不上传 PikPak**，只保留在本地/git。
+- 每个项目目录须有 `README.md`（来源、参数、校验指标、复现命令、云端文件清单），成品文件名用 `<项目>-<来源>-<段落><时长>.wav` 规范（如 `timian-dj-remix-hook15.wav`）。
+
 ## 快速入口
 
 - **当前推荐成品说明**：[canon-river/v3-dj/README.md](canon-river/v3-dj/README.md)
 - **混剪总览**：[canon-river/README.md](canon-river/README.md)
 - **Agent / MCP 音乐工具链调研**：[canon-river/agent-toolchain.md](canon-river/agent-toolchain.md)
+- **《体面》DJ 测试**：[timian-dj/README.md](timian-dj/README.md)
+- **《雨爱》DJ 混音（Synkopa 原生版）**：[yuai-dj/README.md](yuai-dj/README.md)
 - **历史代码生成路线归档**：[archive/README.md](archive/README.md)
