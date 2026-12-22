@@ -1,0 +1,37 @@
+# Synkopa native DJ arrangement for Yu Ai (original audio + built-in 808 drums)
+# 48 kHz / 80 BPM / 48 bars = 144.0 s. No python stems: drums are Synkopa
+# Channel Rack patterns, harmony/space from Synkopa inserts, audio = original.
+
+bpm 80
+
+# Original audio on Playlist Track 1 (cuebox-imported file, see README sources)
+import /home/ubuntu/.cuebox/media/soundcloud_1187831326.mp3 --track 1 --beat 0
+
+# Pattern 1 (4 bars, build): four-on-the-floor kick, clap on 2&4, 8th hats, snare tail fill
+pattern --id 1 --bars 4 --swing 8 --name "YuAi Build"
+pattern --id 1 --ch Kick --steps "x...x...x...x...|x...x...x...x...|x...x...x...x...|x...x...x...x..."
+pattern --id 1 --ch Clap --steps "....x.......x...|....x.......x...|....x.......x...|....x.......x..."
+pattern --id 1 --ch Hat --steps "x.x.x.x5x.x.x.x5|x.x.x.x5x.x.x.x5|x.x.x.x5x.x.x.x5|x.x.x.x5x.x.x.x9"
+pattern --id 1 --ch Snare --steps "................|................|................|..............3."
+notes humanize --pattern 1 --select "0:64@1005" --timing 0.18 --velocity 0.16
+
+# Pattern 2 (4 bars, drop): created with --new (id 1010 in a fresh empty-template
+# project after the import above), same kick/clap, driving 16th hats, snare fill
+pattern --new --name "YuAi Drop" --bars 4 --swing 6
+pattern --id 1010 --ch Kick --steps "x...x...x...x...|x...x...x...x...|x...x...x...x...|x...x...x...x..."
+pattern --id 1010 --ch Clap --steps "....x.......x...|....x.......x...|....x.......x...|....x.......x..."
+pattern --id 1010 --ch Hat --steps "x9x.x9x.x9x.x9x.|x9x.x9x.x9x.x9x.|x9x.x9x.x9x.x9x.|x9x.x9x.x9x.xxx9"
+pattern --id 1010 --ch Snare --steps "....x.......x...|....x.......x...|....x.......x...|..3...4...5.7.9."
+
+# Route original-audio Track 1 to Insert 5 (Music, strip EQ), Reverb Aux = Insert 6,
+# trim audio clip to the highlight segment (offset 81.333 beats = orig 61s, len 48 bars),
+# place drum patterns (bar = 4 beats): build bars4-7, drop bars8-15,
+# break bars16-23 (none), build bars24-31, final drop bars32-47 (orig hook lands ~bar34)
+apply --label "Route Music insert, trim audio clip, place drum patterns" --json '[{"op":"putTrack","track":{"id":1,"name":"Music","color":"#4f8ef7","insert":5,"muted":false,"solo":false,"arm":false,"vol":0.7937,"h":56}},{"op":"putInsert","insert":{"id":5,"name":"Music","color":"#4f8ef7","vol":0.7937,"pan":0,"muted":false,"solo":false,"master":true,"sends":[],"fx":[],"eq":{"on":true,"hp":65,"lp":20000,"lo":0,"loF":120,"mid":-1.5,"midF":280,"hi":1.2,"hiF":4500,"slope":"gentle"}}},{"op":"putInsert","insert":{"id":6,"name":"Reverb Aux","color":"#38bdf8","vol":0.3978,"pan":0,"muted":false,"solo":false,"master":true,"sends":[],"fx":[]}},{"op":"putFx","insertId":6,"fx":{"id":3006,"type":"reverb","bypass":false,"params":{"space":0,"size":2.8,"pre":24,"lo":180,"hi":7200,"width":100,"mix":100}}},{"op":"putFx","insertId":0,"fx":{"id":3005,"type":"master","bypass":false,"params":{"target":1,"ceil":-1.5}}},{"op":"putClips","clips":[{"id":1009,"kind":"audio","ref":1008,"track":0,"start":0,"len":192,"offset":81.333,"gain":0,"pan":0,"fadeIn":0,"fadeOut":3,"muted":false,"norm":false,"polarity":false,"resample":false,"rev":false,"stretch":1,"swapStereo":false},{"id":4001,"kind":"pat","ref":1,"track":1,"start":16,"len":16,"offset":0,"gain":-6,"pan":0,"fadeIn":0,"fadeOut":0,"muted":false,"norm":false,"polarity":false,"resample":false,"rev":false,"stretch":1,"swapStereo":false},{"id":4002,"kind":"pat","ref":1010,"track":1,"start":32,"len":16,"offset":0,"gain":0,"pan":0,"fadeIn":0,"fadeOut":0,"muted":false,"norm":false,"polarity":false,"resample":false,"rev":false,"stretch":1,"swapStereo":false},{"id":4003,"kind":"pat","ref":1010,"track":1,"start":48,"len":16,"offset":0,"gain":0,"pan":0,"fadeIn":0,"fadeOut":0,"muted":false,"norm":false,"polarity":false,"resample":false,"rev":false,"stretch":1,"swapStereo":false},{"id":4004,"kind":"pat","ref":1,"track":1,"start":96,"len":16,"offset":0,"gain":-4,"pan":0,"fadeIn":0,"fadeOut":0,"muted":false,"norm":false,"polarity":false,"resample":false,"rev":false,"stretch":1,"swapStereo":false},{"id":4005,"kind":"pat","ref":1,"track":1,"start":112,"len":16,"offset":0,"gain":-4,"pan":0,"fadeIn":0,"fadeOut":0,"muted":false,"norm":false,"polarity":false,"resample":false,"rev":false,"stretch":1,"swapStereo":false},{"id":4006,"kind":"pat","ref":1010,"track":1,"start":128,"len":16,"offset":0,"gain":0,"pan":0,"fadeIn":0,"fadeOut":0,"muted":false,"norm":false,"polarity":false,"resample":false,"rev":false,"stretch":1,"swapStereo":false},{"id":4007,"kind":"pat","ref":1010,"track":1,"start":144,"len":16,"offset":0,"gain":0,"pan":0,"fadeIn":0,"fadeOut":0,"muted":false,"norm":false,"polarity":false,"resample":false,"rev":false,"stretch":1,"swapStereo":false},{"id":4008,"kind":"pat","ref":1010,"track":1,"start":160,"len":16,"offset":0,"gain":0,"pan":0,"fadeIn":0,"fadeOut":0,"muted":false,"norm":false,"polarity":false,"resample":false,"rev":false,"stretch":1,"swapStereo":false},{"id":4009,"kind":"pat","ref":1010,"track":1,"start":176,"len":16,"offset":0,"gain":0,"pan":0,"fadeIn":0,"fadeOut":0,"muted":false,"norm":false,"polarity":false,"resample":false,"rev":false,"stretch":1,"swapStereo":false}]}]'
+
+# Send Music to Reverb Aux, and duck Music under the Kick (Insert 1) inside Synkopa
+route --from 5 --to 6 --gain 0.20
+sidechain --from 1 --to 5 --label "Kick sidechains Music"
+
+# Auto-master for Streaming -14 LUFS
+master-listen --fx 3005 --target 1 --label "Auto-master Yu Ai Syn native DJ mix"
