@@ -40,6 +40,17 @@
 
 分轨 RMS（dB）：intro 音乐 -15.8 / 鼓组无；build -13.5 / -17.3；drop1 -14.9 / -12.9；break -13.5 / 无；final -13.5 / -12.9；outro -19.5 / -19.6。
 
+### Synkopa 渲染版（同分轨经 Synkopa 混音台）
+
+把上述 python 分轨放进 Synkopa 工程再混一版（流程同 `canon-river/synkopa-try`）：`synkopa new --template empty` → `script build_yuai_synkopa.txt`（122 BPM、3 轨导入、Strip EQ + 鼓组 comp/sat + Reverb Aux 发送、Master 自动母带）→ `render --from 0 --to 256`。工程 `yuai-djmix.synkopa`（28 KB，仅引用分轨路径）。
+
+| 文件 | 说明 | 实测 |
+|---|---|---|
+| `yuai-synkopa.wav` | Synkopa 渲染，125.9016s，48kHz/24bit | -13.4 LUFS（master-listen 预测值一致），峰值 -1.5 dBFS，cuebox 复检 BPM 122.0、漂移 0.0、审计 PASS |
+| `yuai-synkopa.mp3` | 同上试听版（192 kbps） | 2.9 MB |
+
+注：Synkopa 版比 python 版（-14.0 LUFS）响 0.6 LU，两者峰值均安全。
+
 ## 复现方式
 
 ```bash

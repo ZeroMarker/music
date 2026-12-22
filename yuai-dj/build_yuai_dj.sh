@@ -40,6 +40,15 @@ echo "== 剪辑成品（hook/高光 + 拍对齐 + -14 LUFS） =="
 echo "== 原创混音版（原曲变速 80->122 BPM + 合成鼓组/侧链/riser） =="
 /home/ubuntu/music/.venv/bin/python "$OUT/build_yuai_dj_mix.py"
 
+echo "== Synkopa 渲染（分轨进混音台 + 自动母带） =="
+SYN=/home/ubuntu/.local/bin/synkopa
+"$SYN" new "$OUT/yuai-djmix.synkopa" --template empty --force
+"$SYN" -p "$OUT/yuai-djmix.synkopa" script "$OUT/build_yuai_synkopa.txt"
+"$SYN" -p "$OUT/yuai-djmix.synkopa" render --out "$OUT/yuai-synkopa.wav" \
+  --from 0 --to 256 --tail 0 --rate 48000 --wav-bits 24
+"$SYN" -p "$OUT/yuai-djmix.synkopa" render --out "$OUT/yuai-synkopa.mp3" \
+  --from 0 --to 256 --tail 0 --rate 48000 --kbps 192
+
 echo "== 校验（时长 + EBU R128 响度） =="
 for f in "$OUT"/*.wav; do
   echo "-- $f"
@@ -52,7 +61,7 @@ echo "== 上传到 PikPak Music（同名已存在则跳过；README 用项目名
 if ! pikpak ls -p "$PIKPAK_FOLDER_ID" -F json 2>/dev/null | grep -q '"yuai-dj-README.md"'; then
   pikpak upload "$OUT/README.md" -p "$PIKPAK_FOLDER_ID" -n "yuai-dj-README.md" -w -F json
 fi
-for f in "$OUT"/*.wav "$OUT"/*.mp3 "$OUT/build_yuai_dj.sh"; do
+for f in "$OUT"/*.wav "$OUT"/*.mp3 "$OUT/build_yuai_dj.sh" "$OUT/build_yuai_synkopa.txt" "$OUT/yuai-djmix.synkopa"; do
   name=$(basename "$f")
   if pikpak ls -p "$PIKPAK_FOLDER_ID" -F json 2>/dev/null | grep -q "\"$name\""; then
     echo "skip (already in Music): $name"
