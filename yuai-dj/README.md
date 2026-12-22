@@ -55,5 +55,5 @@ ffmpeg -nostdin -i yuai-syn.wav -filter_complex ebur128 -f null -
 ## PikPak 上传
 
 - 文件夹：`Music/yuai-dj`（ID `VP9QRvOaD1CSPol1_rmYMfbGo2`，按项目分组，与 `timian-dj` 并列）
-- 本项目云端文件：`yuai-syn.wav`、`yuai-syn.mp3`、`yuai-syn.synkopa`（文档与脚本只保留在本地/git，不上传 PikPak）
+- 本项目云端文件：`yuai-syn.wav`、`yuai-syn.mp3`（文档、脚本与 Syn 工程文件只保留在本地/git，不上传 PikPak）
 - 上传方式：`pikpak upload <file> -p <folderID> -w -F json`
