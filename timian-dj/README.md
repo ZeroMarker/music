@@ -58,4 +58,4 @@ ffmpeg -nostdin -i <file.wav> -filter_complex ebur128 -f null -
 ## PikPak 上传
 
 - 文件夹：`Music/timian-dj`（ID `VP9QRvMjidOGruz9yUQ0cfXBo2`，按项目分组，与 `yuai-dj` 并列）
-- 上传方式：`pikpak upload <file> -p <folderID> -w -F json`，本目录与云端文件名一一对应。
+- 上传方式：`pikpak upload <file> -p <folderID> -w -F json`。云端只存音频成品（5 个 WAV），文档与脚本只保留在本地/git，不上传 PikPak。
