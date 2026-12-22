@@ -29,6 +29,17 @@
 | `yuai-qunn-remix-hook15.wav` | qunn-remix | 112.114s（hook+拍对齐） | 15.000s | 0.3 / 1.5s | -7.2 dB | -14.0 LUFS |
 | `yuai-original-hook15.wav` | original | 162.977s（hook+拍对齐） | 15.000s | 0.3 / 1.5s | -6.5 dB | -14.0 LUFS |
 
+## 原创混音版（在原曲上重混，非现成 Remix 剪辑）
+
+`build_yuai_dj_mix.py`（numpy 合成鼓组）：原曲按 80→122 BPM 不变调变速（rubberband，cuebox 160 为双倍频检测折半）→ 截取原 40s 起的高光段，做 64 小节编排：Intro（LP 渐开）→ Build（镲+riser）→ Drop1（四拍鼓+拍手+开镲+侧链呼吸）→ Break（鼓退、人声段）→ Final Drop（+16分沙锤）→ Outro（滤波关闭淡出）→ 两遍 loudnorm 母带。分轨在 `stems/`（`yuai_music.wav` / `yuai_drums.wav` / `yuai_fx.wav`，及变速原曲 `yuai_original_122.wav`、未归一化预混 `yuai_premix.wav`）。
+
+| 文件 | 说明 | 实测 |
+|---|---|---|
+| `yuai-djmix-full.wav` | 125.9s，64 小节 @122 BPM，48kHz/24bit | -14.0 LUFS，峰值 -1.4 dBFS；cuebox 复检 BPM 122.0、漂移 0.0、审计 PASS |
+| `yuai-djmix-full.mp3` | 同上试听版（libmp3lame -q:a 2） | 2.8 MB |
+
+分轨 RMS（dB）：intro 音乐 -15.8 / 鼓组无；build -13.5 / -17.3；drop1 -14.9 / -12.9；break -13.5 / 无；final -13.5 / -12.9；outro -19.5 / -19.6。
+
 ## 复现方式
 
 ```bash

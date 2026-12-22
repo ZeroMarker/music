@@ -37,6 +37,9 @@ echo "== 剪辑成品（hook/高光 + 拍对齐 + -14 LUFS） =="
 "$CUE" clip soundcloud:1187831326 -o "$OUT/yuai-original-hook15.wav" \
   --hook --duration 15 --fade-in 0.3 --fade-out 1.5 --lufs -14 --align-beat
 
+echo "== 原创混音版（原曲变速 80->122 BPM + 合成鼓组/侧链/riser） =="
+/home/ubuntu/music/.venv/bin/python "$OUT/build_yuai_dj_mix.py"
+
 echo "== 校验（时长 + EBU R128 响度） =="
 for f in "$OUT"/*.wav; do
   echo "-- $f"
@@ -45,8 +48,11 @@ for f in "$OUT"/*.wav; do
     | grep -A1 'Integrated loudness' | tail -1
 done
 
-echo "== 上传到 PikPak Music（同名已存在则跳过） =="
-for f in "$OUT"/*.wav "$OUT/README.md" "$OUT/build_yuai_dj.sh"; do
+echo "== 上传到 PikPak Music（同名已存在则跳过；README 用项目名上传避免与 timian-dj 的同名冲突） =="
+if ! pikpak ls -p "$PIKPAK_FOLDER_ID" -F json 2>/dev/null | grep -q '"yuai-dj-README.md"'; then
+  pikpak upload "$OUT/README.md" -p "$PIKPAK_FOLDER_ID" -n "yuai-dj-README.md" -w -F json
+fi
+for f in "$OUT"/*.wav "$OUT"/*.mp3 "$OUT/build_yuai_dj.sh"; do
   name=$(basename "$f")
   if pikpak ls -p "$PIKPAK_FOLDER_ID" -F json 2>/dev/null | grep -q "\"$name\""; then
     echo "skip (already in Music): $name"
